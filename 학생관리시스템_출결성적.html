@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통합 학생 관리 프로그램</title>
+<style>
+  :root{
+    --navy-950:#12172b;
+    --navy-900:#181f3a;
+    --navy-800:#212a4d;
+    --navy-700:#2c376a;
+    --navy-600:#3a4685;
+    --paper:#f5f3ee;
+    --paper-card:#ffffff;
+    --ink:#1c1f2b;
+    --ink-soft:#6b7080;
+    --line:#e5e2da;
+    --coral:#e2643b;
+    --coral-dark:#c9502b;
+    --coral-tint:#fdece4;
+    --good:#2f8f5b;
+    --good-tint:#e6f4ec;
+    --warn:#c98a1c;
+    --warn-tint:#fbf1de;
+    --bad:#c94040;
+    --bad-tint:#fceaea;
+    --radius:14px;
+    --shadow-sm:0 1px 2px rgba(18,23,43,0.06), 0 1px 1px rgba(18,23,43,0.04);
+    --shadow-md:0 8px 24px rgba(18,23,43,0.10);
+    font-size:16px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  ::selection{ background:var(--coral-tint); color:var(--coral-dark); }
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    background:none;
+  }
+  input,select{
+    font-family:inherit;
+    font-size:0.95rem;
+  }
+
+  /* ===== 레이아웃 ===== */
+  .app-shell{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* 사이드바 */
+  .sidebar{
+    width:232px;
+    flex-shrink:0;
+    background:linear-gradient(180deg, var(--navy-950), var(--navy-900) 60%, var(--navy-800));
+    color:#fff;
+    padding:28px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 10px 26px 10px;
+    margin-bottom:8px;
+    border-bottom:1px solid rgba(255,255,255,0.10);
+  }
+  .brand-mark{
+    width:34px;height:34px;
+    border-radius:9px;
+    background:linear-gradient(135deg, var(--coral), var(--coral-dark));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;
+    font-size:16px;
+    color:#fff;
+    flex-shrink:0;
+    box-shadow:var(--shadow-sm);
+  }
+  .brand-text{ line-height:1.3; }
+  .brand-title{ font-size:0.98rem; font-weight:700; letter-spacing:-0.01em; }
+  .brand-sub{ font-size:0.72rem; color:rgba(255,255,255,0.5); }
+
+  .nav-group-label{
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    color:rgba(255,255,255,0.35);
+    padding:14px 12px 6px;
+    font-weight:600;
+  }
+
+  .nav-btn{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    text-align:left;
+    padding:11px 12px;
+    border-radius:10px;
+    color:rgba(255,255,255,0.72);
+    font-size:0.92rem;
+    font-weight:500;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .nav-btn .ic{
+    width:20px;height:20px;
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .nav-btn:hover{ background:rgba(255,255,255,0.06); color:#fff; }
+  .nav-btn.active{
+    background:rgba(226,100,59,0.16);
+    color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(226,100,59,0.35);
+  }
+  .nav-btn.active .ic svg{ stroke:var(--coral); }
+
+  .sidebar-foot{
+    margin-top:auto;
+    padding:14px 12px 0;
+    border-top:1px solid rgba(255,255,255,0.10);
+    font-size:0.72rem;
+    color:rgba(255,255,255,0.35);
+    line-height:1.6;
+  }
+
+  /* 메인 영역 */
+  .main{
+    flex:1;
+    min-width:0;
+    padding:34px 40px 60px;
+  }
+  .page-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .page-eyebrow{
+    font-size:0.78rem;
+    color:var(--coral-dark);
+    font-weight:700;
+    letter-spacing:0.02em;
+    margin-bottom:6px;
+  }
+  .page-title{
+    font-size:1.6rem;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    color:var(--navy-950);
+  }
+  .page-desc{
+    font-size:0.88rem;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* 카드 */
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+  }
+  .card-pad{ padding:22px 24px; }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .card-head h2{
+    font-size:1.05rem;
+    font-weight:700;
+    margin:0;
+    color:var(--navy-950);
+  }
+  .card-head .hint{
+    font-size:0.8rem;
+    color:var(--ink-soft);
+  }
+
+  /* 통계 카드 줄 */
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    box-shadow:var(--shadow-sm);
+    position:relative;
+    overflow:hidden;
+  }
+  .stat-card .num{
+    font-size:1.7rem;
+    font-weight:800;
+    color:var(--navy-950);
+    letter-spacing:-0.02em;
+  }
+  .stat-card .label{
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .stat-card .bar{
+    position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--coral);
+  }
+  .stat-card.c-navy .bar{ background:var(--navy-700); }
+  .stat-card.c-good .bar{ background:var(--good); }
+  .stat-card.c-warn .bar{ background:var(--warn); }
+
+  /* 폼 요소 */
+  .form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:12px;
+    align-items:end;
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .field input, .field select{
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    transition:border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field select:focus{
+    border-color:var(--navy-600);
+    box-shadow:0 0 0 3px rgba(58,70,133,0.14);
+    background:#fff;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:10px 18px;
+    border-radius:9px;
+    font-size:0.88rem;
+    font-weight:700;
+    white-space:nowrap;
+    transition:transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{
+    background:var(--coral);
+    color:#fff;
+    box-shadow:0 2px 8px rgba(226,100,59,0.35);
+  }
+  .btn-primary:hover{ background:var(--coral-dark); }
+  .btn-navy{
+    background:var(--navy-900);
+    color:#fff;
+  }
+  .btn-navy:hover{ background:var(--navy-800); }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:var(--paper); color:var(--ink); }
+  .btn-danger-ghost{
+    background:transparent;
+    color:var(--bad);
+    border:1px solid #f0d3d3;
+  }
+  .btn-danger-ghost:hover{ background:var(--bad-tint); }
+  .btn-sm{ padding:7px 12px; font-size:0.78rem; border-radius:7px; }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; }
+
+  /* 학생 목록 테이블 */
+  .table-wrap{ overflow-x:auto; }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.88rem;
+  }
+  thead th{
+    text-align:left;
+    font-size:0.74rem;
+    font-weight:700;
+    color:var(--ink-soft);
+    letter-spacing:0.03em;
+    padding:0 14px 10px;
+    border-bottom:2px solid var(--navy-950);
+  }
+  tbody td{
+    padding:13px 14px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    vertical-align:middle;
+  }
+  tbody tr:hover{ background:#faf9f6; }
+  tbody tr:last-child td{ border-bottom:none; }
+
+  .avatar{
+    width:32px;height:32px;
+    border-radius:50%;
+    background:var(--navy-700);
+    color:#fff;
+    display:inline-flex;
+    align-items:center;justify-content:center;
+    font-size:0.78rem;
+    font-weight:700;
+    margin-right:10px;
+    flex-shrink:0;
+  }
+  .name-cell{ display:flex; align-items:center; }
+  .name-cell .meta{ display:flex; flex-direction:column; }
+  .name-cell .stu-name{ font-weight:700; color:var(--navy-950); }
+  .name-cell .stu-sub{ font-size:0.76rem; color:var(--ink-soft); }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:0.74rem;
+    font-weight:700;
+  }
+  .badge-navy{ background:#eaecf6; color:var(--navy-700); }
+  .badge-coral{ background:var(--coral-tint); color:var(--coral-dark); }
+
+  .icon-btn{
+    width:30px;height:30px;
+    border-radius:7px;
+    display:inline-flex;
+    align-items:center;justify-content:center;
+    color:var(--ink-soft);
+    transition:background 0.15s;
+  }
+  .icon-btn:hover{ background:var(--paper); color:var(--ink); }
+  .icon-btn.danger:hover{ background:var(--bad-tint); color:var(--bad); }
+
+  .empty-state{
+    text-align:center;
+    padding:52px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state .ic{
+    width:52px;height:52px;
+    margin:0 auto 14px;
+    color:var(--line);
+  }
+  .empty-state .msg{ font-size:0.92rem; font-weight:600; color:var(--ink); margin-bottom:4px; }
+  .empty-state .sub{ font-size:0.82rem; }
+
+  /* 출결 뷰 */
+  .attend-toolbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .attend-toolbar .field{ min-width:160px; }
+
+  .attend-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 16px;
+    border:1px solid var(--line);
+    border-radius:11px;
+    margin-bottom:10px;
+    background:#fff;
+  }
+  .attend-row:last-child{ margin-bottom:0; }
+  .attend-who{ display:flex; align-items:center; min-width:0; }
+  .attend-status-group{
+    display:flex;
+    gap:6px;
+    flex-shrink:0;
+  }
+  .status-btn{
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:0.82rem;
+    font-weight:700;
+    border:1.5px solid var(--line);
+    color:var(--ink-soft);
+    background:#fff;
+    transition:all 0.12s ease;
+  }
+  .status-btn[data-status="출석"].sel{ background:var(--good); border-color:var(--good); color:#fff; }
+  .status-btn[data-status="지각"].sel{ background:var(--warn); border-color:var(--warn); color:#fff; }
+  .status-btn[data-status="결석"].sel{ background:var(--bad); border-color:var(--bad); color:#fff; }
+  .status-btn:hover{ filter:brightness(0.97); }
+
+  .status-pill{
+    padding:3px 11px;
+    border-radius:999px;
+    font-size:0.74rem;
+    font-weight:700;
+  }
+  .status-pill.st-출석{ background:var(--good-tint); color:var(--good); }
+  .status-pill.st-지각{ background:var(--warn-tint); color:var(--warn); }
+  .status-pill.st-결석{ background:var(--bad-tint); color:var(--bad); }
+  .status-pill.st-미체크{ background:#eef0f4; color:var(--ink-soft); }
+
+  /* 테스트 결과 뷰 */
+  .split-2{
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:980px){ .split-2{ grid-template-columns:1fr; } }
+
+  .score-bar-wrap{
+    width:100%;
+    height:8px;
+    background:#eef0f4;
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .score-bar-fill{
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--navy-600), var(--coral));
+  }
+  .score-num{
+    font-weight:800;
+    font-size:0.95rem;
+  }
+  .score-num.high{ color:var(--good); }
+  .score-num.mid{ color:var(--warn); }
+  .score-num.low{ color:var(--bad); }
+
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(18,23,43,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal{
+    background:#fff;
+    border-radius:16px;
+    width:100%;
+    max-width:420px;
+    box-shadow:var(--shadow-md);
+    overflow:hidden;
+  }
+  .modal-head{
+    padding:20px 22px 14px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .modal-head h3{ margin:0; font-size:1.05rem; font-weight:800; color:var(--navy-950); }
+  .modal-body{ padding:20px 22px; display:flex; flex-direction:column; gap:14px; }
+  .modal-foot{ padding:16px 22px 22px; display:flex; gap:10px; justify-content:flex-end; }
+  .modal-close{ color:var(--ink-soft); font-size:1.1rem; line-height:1; padding:4px; }
+
+  .toast-wrap{
+    position:fixed;
+    bottom:26px;
+    right:26px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    z-index:200;
+  }
+  .toast{
+    background:var(--navy-950);
+    color:#fff;
+    padding:13px 18px;
+    border-radius:10px;
+    font-size:0.86rem;
+    font-weight:600;
+    box-shadow:var(--shadow-md);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    animation:toast-in 0.25s ease;
+  }
+  .toast .dot{ width:8px;height:8px;border-radius:50%; background:var(--coral); flex-shrink:0; }
+  @keyframes toast-in{ from{ opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  select.select-inline{
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+  }
+
+  .subtle-divider{ height:1px; background:var(--line); margin:18px 0; }
+
+  .test-list-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-bottom:8px;
+  }
+  .test-list-item:last-child{ margin-bottom:0; }
+  .test-meta{ font-size:0.78rem; color:var(--ink-soft); }
+  .test-title{ font-weight:700; color:var(--navy-950); font-size:0.9rem; }
+
+  @media (max-width:860px){
+    .app-shell{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:relative; flex-direction:row; overflow-x:auto; padding:16px; }
+    .brand{ display:none; }
+    .nav-group-label{ display:none; }
+    .sidebar-foot{ display:none; }
+    .main{ padding:22px 16px 40px; }
+    .stat-row{ grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 사이드바 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">학</div>
+      <div class="brand-text">
+        <div class="brand-title">학생 관리 시스템</div>
+        <div class="brand-sub">출결 · 성적 통합 관리</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">메뉴</div>
+    <button class="nav-btn active" data-view="dashboard">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+      대시보드
+    </button>
+    <button class="nav-btn" data-view="students">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg></span>
+      학생 명단 관리
+    </button>
+    <button class="nav-btn" data-view="attendance">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18"/><path d="M8 3v3M16 3v3"/><path d="M8 14l2.2 2.2L15 12"/></svg></span>
+      출결 체크
+    </button>
+    <button class="nav-btn" data-view="tests">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M9.5 13.5l2 2 4-4.2"/></svg></span>
+      테스트 성적 관리
+    </button>
+
+    <div class="sidebar-foot">
+      데이터는 이 브라우저에만<br>안전하게 저장됩니다.
+    </div>
+  </aside>
+
+  <!-- 메인 -->
+  <main class="main">
+
+    <!-- ===================== 대시보드 ===================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">오늘의 요약</div>
+          <div class="page-title" id="dash-date-title">대시보드</div>
+          <div class="page-desc">전체 학생 현황과 오늘의 출결 상황을 한눈에 확인하세요.</div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="bar"></div>
+          <div class="num" id="stat-total">0</div>
+          <div class="label">전체 학생 수</div>
+        </div>
+        <div class="stat-card c-good"><div class="bar"></div>
+          <div class="num" id="stat-present">0</div>
+          <div class="label">오늘 출석</div>
+        </div>
+        <div class="stat-card c-warn"><div class="bar"></div>
+          <div class="num" id="stat-late">0</div>
+          <div class="label">오늘 지각</div>
+        </div>
+        <div class="stat-card"><div class="bar" style="background:var(--bad)"></div>
+          <div class="num" id="stat-absent">0</div>
+          <div class="label">오늘 결석</div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card card-pad">
+          <div class="card-head"><h2>학년별 학생 분포</h2></div>
+          <div id="grade-dist" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head">
+            <h2>최근 테스트 기록</h2>
+            <span class="hint">최근 5건</span>
+          </div>
+          <div id="recent-tests"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 학생 명단 관리 ===================== -->
+    <section class="view" id="view-students">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">STUDENTS</div>
+          <div class="page-title">학생 명단 관리</div>
+          <div class="page-desc">새로운 학생을 등록하고 기존 학생 정보를 관리합니다.</div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:20px;">
+        <div class="card-head"><h2>학생 등록</h2></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="in-name">이름</label>
+            <input type="text" id="in-name" placeholder="예: 김민준">
+          </div>
+          <div class="field">
+            <label for="in-grade">학년</label>
+            <select id="in-grade">
+              <option value="">학년 선택</option>
+              <optgroup label="초등학교">
+                <option>초1</option><option>초2</option><option>초3</option>
+                <option>초4</option><option>초5</option><option>초6</option>
+              </optgroup>
+              <optgroup label="중학교">
+                <option>중1</option><option>중2</option><option>중3</option>
+              </optgroup>
+              <optgroup label="고등학교">
+                <option>고1</option><option>고2</option><option>고3</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-school">학교</label>
+            <input type="text" id="in-school" placeholder="예: 대구중학교">
+          </div>
+          <div class="field">
+            <label for="in-contact">연락처 <span style="font-weight:400;">(선택)</span></label>
+            <input type="text" id="in-contact" placeholder="010-0000-0000">
+          </div>
+          <button class="btn btn-primary" id="btn-add-student" style="height:41px;">
+            학생 등록하기
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad" style="padding-bottom:0;">
+          <div class="card-head">
+            <h2>전체 학생 명단 (<span id="student-count">0</span>명)</h2>
+            <input type="text" id="student-search" placeholder="이름으로 검색..." style="padding:8px 12px; border:1px solid var(--line); border-radius:8px; font-size:0.85rem; width:200px;">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34%;">이름</th>
+                <th>학년</th>
+                <th>학교</th>
+                <th>연락처</th>
+                <th style="text-align:right; padding-right:20px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="student-table-body"></tbody>
+          </table>
+        </div>
+        <div id="student-empty" class="empty-state" style="display:none;">
+          <div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/></svg></div>
+          <div class="msg">등록된 학생이 없습니다</div>
+          <div class="sub">위 양식으로 첫 학생을 등록해보세요.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 출결 체크 ===================== -->
+    <section class="view" id="view-attendance">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">ATTENDANCE</div>
+          <div class="page-title">출결 체크</div>
+          <div class="page-desc">날짜를 선택하고 학생별로 출석 상태를 기록하세요.</div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="attend-toolbar">
+          <div class="field">
+            <label for="attend-date">출결 날짜</label>
+            <input type="date" id="attend-date">
+          </div>
+          <div class="field">
+            <label for="attend-grade-filter">학년 필터</label>
+            <select id="attend-grade-filter" class="select-inline"><option value="">전체 학년</option></select>
+          </div>
+          <div style="flex:1;"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost btn-sm" id="btn-mark-all-present">전체 출석 처리</button>
+          </div>
+        </div>
+        <div class="subtle-divider"></div>
+        <div id="attend-list"></div>
+        <div id="attend-empty" class="empty-state" style="display:none;">
+          <div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18"/></svg></div>
+          <div class="msg">등록된 학생이 없습니다</div>
+          <div class="sub">먼저 '학생 명단 관리'에서 학생을 등록해주세요.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 테스트 성적 관리 ===================== -->
+    <section class="view" id="view-tests">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">TEST RESULTS</div>
+          <div class="page-title">테스트 성적 관리</div>
+          <div class="page-desc">테스트 결과를 입력하고 학생별 성적 목록을 확인하세요.</div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="card card-pad">
+          <div class="card-head"><h2>성적 입력</h2></div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="field">
+              <label for="test-student">학생 선택</label>
+              <select id="test-student" class="select-inline"></select>
+            </div>
+            <div class="field">
+              <label for="test-name">테스트명</label>
+              <input type="text" id="test-name" placeholder="예: 2단원 소단원 평가">
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div class="field" style="flex:1;">
+                <label for="test-date">시행일</label>
+                <input type="date" id="test-date">
+              </div>
+              <div class="field" style="flex:1;">
+                <label for="test-score">점수 (0~100)</label>
+                <input type="number" id="test-score" min="0" max="100" placeholder="예: 85">
+              </div>
+            </div>
+            <div class="field">
+              <label for="test-memo">메모 <span style="font-weight:400;">(선택)</span></label>
+              <input type="text" id="test-memo" placeholder="예: 서술형 문항 취약">
+            </div>
+            <button class="btn btn-primary" id="btn-add-test" style="height:41px; margin-top:4px;">성적 등록하기</button>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head">
+            <h2>학생별 성적 목록</h2>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="test-view-student">학생 선택</label>
+            <select id="test-view-student" class="select-inline"></select>
+          </div>
+          <div id="test-summary" style="display:none; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:0.82rem; color:var(--ink-soft); font-weight:600;">평균 점수</span>
+              <span class="score-num" id="test-avg">-</span>
+            </div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" id="test-avg-bar" style="width:0%;"></div></div>
+          </div>
+          <div id="test-list"></div>
+          <div id="test-empty" class="empty-state" style="display:none; padding:36px 20px;">
+            <div class="ic" style="width:40px;height:40px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg></div>
+            <div class="msg">기록된 테스트가 없습니다</div>
+            <div class="sub">왼쪽에서 성적을 입력해보세요.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 학생 삭제 확인 모달 -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>학생 삭제</h3>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0; font-size:0.9rem; color:var(--ink-soft); line-height:1.6;">
+        <strong id="modal-student-name" style="color:var(--ink);"></strong>님을 삭제하시겠습니까?<br>
+        해당 학생의 출결 기록과 테스트 성적이 모두 함께 삭제되며, 이 작업은 되돌릴 수 없습니다.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modal-cancel">취소</button>
+      <button class="btn" id="modal-confirm" style="background:var(--bad); color:#fff;">삭제하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== 상태 및 저장소 ===================== */
+  const STORAGE_KEY = "sms_academy_data_v1";
+
+  function loadData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ console.warn("데이터 로드 실패", e); }
+    return { students: [], attendance: {}, tests: [] };
+  }
+
+  function saveData(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){ console.warn("데이터 저장 실패", e); }
+  }
+
+  let state = loadData();
+  // 하위 호환: 필드 누락 방지
+  if(!state.students) state.students = [];
+  if(!state.attendance) state.attendance = {};
+  if(!state.tests) state.tests = [];
+
+  let pendingDeleteId = null;
+
+  /* ===================== 유틸 ===================== */
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function todayStr(){
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - off*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function initials(name){
+    const n = String(name).trim();
+    return n.slice(0,1) || "?";
+  }
+  function formatDateKor(dstr){
+    if(!dstr) return "";
+    const [y,m,d] = dstr.split("-");
+    return `${y}.${m}.${d}`;
+  }
+  function showToast(msg){
+    const wrap = document.getElementById("toast-wrap");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = `<span class="dot"></span><span>${escapeHtml(msg)}</span>`;
+    wrap.appendChild(t);
+    setTimeout(()=>{
+      t.style.transition = "opacity .3s ease, transform .3s ease";
+      t.style.opacity = "0";
+      t.style.transform = "translateY(6px)";
+      setTimeout(()=> t.remove(), 300);
+    }, 2400);
+  }
+
+  const GRADE_ORDER = ["초1","초2","초3","초4","초5","초6","중1","중2","중3","고1","고2","고3"];
+
+  /* ===================== 네비게이션 ===================== */
+  const navButtons = document.querySelectorAll(".nav-btn");
+  const views = document.querySelectorAll(".view");
+
+  navButtons.forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const target = btn.getAttribute("data-view");
+      navButtons.forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      views.forEach(v=>v.classList.remove("active"));
+      document.getElementById("view-"+target).classList.add("active");
+      if(target === "dashboard") renderDashboard();
+      if(target === "students") renderStudentTable();
+      if(target === "attendance") renderAttendanceList();
+      if(target === "tests") renderTestsView();
+    });
+  });
+
+  /* ===================== 학생 명단 관리 ===================== */
+  const inName = document.getElementById("in-name");
+  const inGrade = document.getElementById("in-grade");
+  const inSchool = document.getElementById("in-school");
+  const inContact = document.getElementById("in-contact");
+  const btnAddStudent = document.getElementById("btn-add-student");
+  const studentTableBody = document.getElementById("student-table-body");
+  const studentEmpty = document.getElementById("student-empty");
+  const studentCount = document.getElementById("student-count");
+  const studentSearch = document.getElementById("student-search");
+
+  btnAddStudent.addEventListener("click", addStudent);
+  [inName, inSchool, inContact].forEach(el=>{
+    el.addEventListener("keydown", e=>{ if(e.key === "Enter") addStudent(); });
+  });
+
+  function addStudent(){
+    const name = inName.value.trim();
+    const grade = inGrade.value;
+    const school = inSchool.value.trim();
+    const contact = inContact.value.trim();
+
+    if(!name){ showToast("학생 이름을 입력해주세요."); inName.focus(); return; }
+    if(!grade){ showToast("학년을 선택해주세요."); inGrade.focus(); return; }
+
+    const student = { id: uid(), name, grade, school, contact, createdAt: Date.now() };
+    state.students.push(student);
+    saveData();
+
+    inName.value = ""; inGrade.value = ""; inSchool.value = ""; inContact.value = "";
+    inName.focus();
+
+    renderStudentTable();
+    refreshStudentDependantSelectors();
+    showToast(`${name} 학생이 등록되었습니다.`);
+  }
+
+  function deleteStudent(id){
+    const s = state.students.find(x=>x.id===id);
+    if(!s) return;
+    state.students = state.students.filter(x=>x.id!==id);
+    // 관련 출결/성적 데이터도 삭제
+    Object.keys(state.attendance).forEach(date=>{
+      if(state.attendance[date][id]) delete state.attendance[date][id];
+    });
+    state.tests = state.tests.filter(t=>t.studentId!==id);
+    saveData();
+    renderStudentTable();
+    refreshStudentDependantSelectors();
+    renderDashboard();
+    showToast(`${s.name} 학생이 삭제되었습니다.`);
+  }
+
+  function renderStudentTable(){
+    const query = studentSearch.value.trim().toLowerCase();
+    const list = state.students
+      .filter(s => !query || s.name.toLowerCase().includes(query))
+      .sort((a,b)=> a.createdAt - b.createdAt);
+
+    studentCount.textContent = state.students.length;
+
+    if(list.length === 0){
+      studentTableBody.innerHTML = "";
+      studentEmpty.style.display = state.students.length === 0 ? "block" : "none";
+      if(state.students.length > 0 && query){
+        studentTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--ink-soft); padding:30px;">"${escapeHtml(studentSearch.value)}"에 해당하는 학생이 없습니다.</td></tr>`;
+        studentEmpty.style.display = "none";
+      }
+      return;
+    }
+    studentEmpty.style.display = "none";
+
+    studentTableBody.innerHTML = list.map(s=>`
+      <tr>
+        <td>
+          <div class="name-cell">
+            <span class="avatar">${escapeHtml(initials(s.name))}</span>
+            <span class="meta">
+              <span class="stu-name">${escapeHtml(s.name)}</span>
+              ${s.contact ? `<span class="stu-sub">${escapeHtml(s.contact)}</span>` : ""}
+            </span>
+          </div>
+        </td>
+        <td><span class="badge badge-navy">${escapeHtml(s.grade)}</span></td>
+        <td>${s.school ? escapeHtml(s.school) : `<span style="color:var(--ink-soft);">-</span>`}</td>
+        <td>${s.contact ? escapeHtml(s.contact) : `<span style="color:var(--ink-soft);">-</span>`}</td>
+        <td style="text-align:right; padding-right:12px;">
+          <button class="icon-btn danger" title="삭제" data-del="${s.id}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+          </button>
+        </td>
+      </tr>
+    `).join("");
+
+    studentTableBody.querySelectorAll("[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=> openDeleteModal(btn.getAttribute("data-del")));
+    });
+  }
+
+  studentSearch.addEventListener("input", renderStudentTable);
+
+  /* 삭제 확인 모달 */
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  const modalStudentName = document.getElementById("modal-student-name");
+  document.getElementById("modal-close").addEventListener("click", closeDeleteModal);
+  document.getElementById("modal-cancel").addEventListener("click", closeDeleteModal);
+  modalBackdrop.addEventListener("click", e=>{ if(e.target===modalBackdrop) closeDeleteModal(); });
+  document.getElementById("modal-confirm").addEventListener("click", ()=>{
+    if(pendingDeleteId){ deleteStudent(pendingDeleteId); }
+    closeDeleteModal();
+  });
+
+  function openDeleteModal(id){
+    const s = state.students.find(x=>x.id===id);
+    if(!s) return;
+    pendingDeleteId = id;
+    modalStudentName.textContent = s.name;
+    modalBackdrop.classList.add("open");
+  }
+  function closeDeleteModal(){
+    modalBackdrop.classList.remove("open");
+    pendingDeleteId = null;
+  }
+
+  /* ===================== 출결 체크 ===================== */
+  const attendDate = document.getElementById("attend-date");
+  const attendGradeFilter = document.getElementById("attend-grade-filter");
+  const attendList = document.getElementById("attend-list");
+  const attendEmpty = document.getElementById("attend-empty");
+
+  attendDate.value = todayStr();
+  attendDate.addEventListener("change", renderAttendanceList);
+  attendGradeFilter.addEventListener("change", renderAttendanceList);
+  document.getElementById("btn-mark-all-present").addEventListener("click", ()=>{
+    const date = attendDate.value || todayStr();
+    if(!state.attendance[date]) state.attendance[date] = {};
+    getFilteredStudentsForAttendance().forEach(s=>{
+      state.attendance[date][s.id] = "출석";
+    });
+    saveData();
+    renderAttendanceList();
+    showToast("전체 학생을 출석 처리했습니다.");
+  });
+
+  function getFilteredStudentsForAttendance(){
+    const gradeFilter = attendGradeFilter.value;
+    return state.students
+      .filter(s => !gradeFilter || s.grade === gradeFilter)
+      .sort((a,b)=> GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'));
+  }
+
+  function renderAttendanceList(){
+    const date = attendDate.value || todayStr();
+    if(!state.attendance[date]) state.attendance[date] = {};
+
+    const list = getFilteredStudentsForAttendance();
+
+    if(state.students.length === 0){
+      attendList.innerHTML = "";
+      attendEmpty.style.display = "block";
+      return;
+    }
+    attendEmpty.style.display = "none";
+
+    if(list.length === 0){
+      attendList.innerHTML = `<div style="text-align:center; color:var(--ink-soft); padding:24px; font-size:0.88rem;">선택한 학년에 해당하는 학생이 없습니다.</div>`;
+      return;
+    }
+
+    attendList.innerHTML = list.map(s=>{
+      const current = state.attendance[date][s.id] || "";
+      return `
+        <div class="attend-row" data-student="${s.id}">
+          <div class="attend-who">
+            <span class="avatar">${escapeHtml(initials(s.name))}</span>
+            <span class="meta">
+              <span class="stu-name">${escapeHtml(s.name)}</span>
+              <span class="stu-sub">${escapeHtml(s.grade)}${s.school ? " · " + escapeHtml(s.school) : ""}</span>
+            </span>
+          </div>
+          <div class="attend-status-group">
+            <button class="status-btn ${current==='출석'?'sel':''}" data-status="출석">출석</button>
+            <button class="status-btn ${current==='지각'?'sel':''}" data-status="지각">지각</button>
+            <button class="status-btn ${current==='결석'?'sel':''}" data-status="결석">결석</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    attendList.querySelectorAll(".attend-row").forEach(row=>{
+      const sid = row.getAttribute("data-student");
+      row.querySelectorAll(".status-btn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const status = btn.getAttribute("data-status");
+          const d = attendDate.value || todayStr();
+          if(!state.attendance[d]) state.attendance[d] = {};
+          // 같은 상태를 다시 누르면 취소(미체크)로
+          if(state.attendance[d][sid] === status){
+            delete state.attendance[d][sid];
+          } else {
+            state.attendance[d][sid] = status;
+          }
+          saveData();
+          renderAttendanceList();
+        });
+      });
+    });
+  }
+
+  function refreshAttendGradeFilterOptions(){
+    const grades = Array.from(new Set(state.students.map(s=>s.grade))).sort((a,b)=>GRADE_ORDER.indexOf(a)-GRADE_ORDER.indexOf(b));
+    const cur = attendGradeFilter.value;
+    attendGradeFilter.innerHTML = `<option value="">전체 학년</option>` + grades.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+    if(grades.includes(cur)) attendGradeFilter.value = cur;
+  }
+
+  /* ===================== 테스트 성적 관리 ===================== */
+  const testStudentSel = document.getElementById("test-student");
+  const testViewStudentSel = document.getElementById("test-view-student");
+  const testName = document.getElementById("test-name");
+  const testDate = document.getElementById("test-date");
+  const testScore = document.getElementById("test-score");
+  const testMemo = document.getElementById("test-memo");
+  const testList = document.getElementById("test-list");
+  const testEmpty = document.getElementById("test-empty");
+  const testSummary = document.getElementById("test-summary");
+  const testAvg = document.getElementById("test-avg");
+  const testAvgBar = document.getElementById("test-avg-bar");
+
+  testDate.value = todayStr();
+
+  document.getElementById("btn-add-test").addEventListener("click", addTest);
+  testViewStudentSel.addEventListener("change", renderTestList);
+
+  function refreshStudentDependantSelectors(){
+    const sorted = state.students.slice().sort((a,b)=> GRADE_ORDER.indexOf(a.grade)-GRADE_ORDER.indexOf(b.grade) || a.name.localeCompare(b.name,'ko'));
+    const optionsHtml = sorted.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.grade)})</option>`).join("");
+
+    const prevInput = testStudentSel.value;
+    const prevView = testViewStudentSel.value;
+
+    testStudentSel.innerHTML = sorted.length
+      ? optionsHtml
+      : `<option value="">등록된 학생이 없습니다</option>`;
+    testViewStudentSel.innerHTML = sorted.length
+      ? optionsHtml
+      : `<option value="">등록된 학생이 없습니다</option>`;
+
+    if(sorted.some(s=>s.id===prevInput)) testStudentSel.value = prevInput;
+    if(sorted.some(s=>s.id===prevView)) testViewStudentSel.value = prevView;
+
+    refreshAttendGradeFilterOptions();
+  }
+
+  function addTest(){
+    const studentId = testStudentSel.value;
+    const name = testName.value.trim();
+    const date = testDate.value || todayStr();
+    const scoreRaw = testScore.value;
+    const memo = testMemo.value.trim();
+
+    if(!studentId){ showToast("먼저 학생을 등록하고 선택해주세요."); return; }
+    if(!name){ showToast("테스트명을 입력해주세요."); testName.focus(); return; }
+    if(scoreRaw === "" || isNaN(Number(scoreRaw))){ showToast("점수를 숫자로 입력해주세요."); testScore.focus(); return; }
+    let score = Number(scoreRaw);
+    if(score < 0) score = 0;
+    if(score > 100) score = 100;
+
+    state.tests.push({ id: uid(), studentId, name, date, score, memo, createdAt: Date.now() });
+    saveData();
+
+    testName.value = ""; testScore.value = ""; testMemo.value = "";
+    testName.focus();
+
+    if(testViewStudentSel.value === studentId){ renderTestList(); }
+    renderDashboard();
+    const s = state.students.find(x=>x.id===studentId);
+    showToast(`${s ? s.name : ""} 학생의 성적이 등록되었습니다.`);
+  }
+
+  function deleteTest(id){
+    state.tests = state.tests.filter(t=>t.id!==id);
+    saveData();
+    renderTestList();
+    renderDashboard();
+  }
+
+  function scoreClass(score){
+    if(score >= 80) return "high";
+    if(score >= 60) return "mid";
+    return "low";
+  }
+
+  function renderTestList(){
+    const studentId = testViewStudentSel.value;
+    if(!studentId){
+      testList.innerHTML = "";
+      testSummary.style.display = "none";
+      testEmpty.style.display = "block";
+      return;
+    }
+    const records = state.tests
+      .filter(t=>t.studentId===studentId)
+      .sort((a,b)=> b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+    if(records.length === 0){
+      testList.innerHTML = "";
+      testSummary.style.display = "none";
+      testEmpty.style.display = "block";
+      return;
+    }
+    testEmpty.style.display = "none";
+    testSummary.style.display = "block";
+
+    const avg = Math.round(records.reduce((sum,r)=>sum+r.score,0) / records.length);
+    testAvg.textContent = avg + "점";
+    testAvg.className = "score-num " + scoreClass(avg);
+    testAvgBar.style.width = avg + "%";
+
+    testList.innerHTML = records.map(r=>`
+      <div class="test-list-item">
+        <div style="min-width:0;">
+          <div class="test-title">${escapeHtml(r.name)}</div>
+          <div class="test-meta">${formatDateKor(r.date)}${r.memo ? " · " + escapeHtml(r.memo) : ""}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+          <span class="score-num ${scoreClass(r.score)}">${r.score}점</span>
+          <button class="icon-btn danger" title="삭제" data-deltest="${r.id}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+          </button>
+        </div>
+      </div>
+    `).join("");
+
+    testList.querySelectorAll("[data-deltest]").forEach(btn=>{
+      btn.addEventListener("click", ()=> deleteTest(btn.getAttribute("data-deltest")));
+    });
+  }
+
+  function renderTestsView(){
+    refreshStudentDependantSelectors();
+    renderTestList();
+  }
+
+  /* ===================== 대시보드 ===================== */
+  function renderDashboard(){
+    const today = todayStr();
+    const todayAttend = state.attendance[today] || {};
+    const total = state.students.length;
+    let present=0, late=0, absent=0;
+    Object.values(todayAttend).forEach(st=>{
+      if(st==="출석") present++;
+      else if(st==="지각") late++;
+      else if(st==="결석") absent++;
+    });
+
+    document.getElementById("stat-total").textContent = total;
+    document.getElementById("stat-present").textContent = present;
+    document.getElementById("stat-late").textContent = late;
+    document.getElementById("stat-absent").textContent = absent;
+
+    const dateObj = new Date();
+    const weekday = ["일","월","화","수","목","금","토"][dateObj.getDay()];
+    document.getElementById("dash-date-title").textContent = `대시보드 · ${formatDateKor(today)} (${weekday})`;
+
+    // 학년별 분포
+    const dist = {};
+    state.students.forEach(s=>{ dist[s.grade] = (dist[s.grade]||0)+1; });
+    const gradeDistEl = document.getElementById("grade-dist");
+    const gradesPresent = GRADE_ORDER.filter(g=>dist[g]);
+    if(gradesPresent.length === 0){
+      gradeDistEl.innerHTML = `<div style="color:var(--ink-soft); font-size:0.88rem; text-align:center; padding:20px 0;">등록된 학생이 없습니다.</div>`;
+    } else {
+      const max = Math.max(...gradesPresent.map(g=>dist[g]));
+      gradeDistEl.innerHTML = gradesPresent.map(g=>`
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:5px;">
+            <span style="font-weight:600; color:var(--ink);">${escapeHtml(g)}</span>
+            <span style="color:var(--ink-soft);">${dist[g]}명</span>
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${(dist[g]/max*100).toFixed(0)}%;"></div></div>
+        </div>
+      `).join("");
+    }
+
+    // 최근 테스트
+    const recentEl = document.getElementById("recent-tests");
+    const recent = state.tests.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+    if(recent.length === 0){
+      recentEl.innerHTML = `<div style="color:var(--ink-soft); font-size:0.88rem; text-align:center; padding:20px 0;">기록된 테스트가 없습니다.</div>`;
+    } else {
+      recentEl.innerHTML = recent.map(r=>{
+        const s = state.students.find(x=>x.id===r.studentId);
+        return `
+          <div class="test-list-item">
+            <div style="min-width:0;">
+              <div class="test-title">${escapeHtml(s ? s.name : "삭제된 학생")} · ${escapeHtml(r.name)}</div>
+              <div class="test-meta">${formatDateKor(r.date)}</div>
+            </div>
+            <span class="score-num ${scoreClass(r.score)}">${r.score}점</span>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  /* ===================== 초기화 ===================== */
+  function init(){
+    refreshStudentDependantSelectors();
+    renderStudentTable();
+    renderAttendanceList();
+    renderTestsView();
+    renderDashboard();
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>
